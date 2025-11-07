@@ -32,39 +32,72 @@ public class GoodsListServlet extends HttpServlet {
         if(request.getParameter("pageNumber")!=null) {
             try {
                 pageNumber=Integer.parseInt(request.getParameter("pageNumber"));
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
 
             }
 
         }
+        
+        // 获取筛选参数
+        String minPriceStr = request.getParameter("minPrice");
+        String maxPriceStr = request.getParameter("maxPrice");
+        String press = request.getParameter("press");
+        String sort = request.getParameter("sort");
+        
+        // 转换价格参数
+        double minPrice = 0;
+        double maxPrice = Double.MAX_VALUE;
+        
+        if(minPriceStr != null && !minPriceStr.isEmpty()) {
+            try {
+                minPrice = Double.parseDouble(minPriceStr);
+            } catch (NumberFormatException e) {
+                minPrice = 0;
+            }
+        }
+        
+        if(maxPriceStr != null && !maxPriceStr.isEmpty()) {
+            try {
+                maxPrice = Double.parseDouble(maxPriceStr);
+            }
+            catch (NumberFormatException e) {
+                maxPrice = Double.MAX_VALUE;
+            }
+        }
+        
         Type t=null;
         if(id!=0)
         {
             t=tService.selectTypeNameByID(id);
         }
         request.setAttribute("t",t);
-        //List<Goods> list=gService.selectGoodsByTypeID(id,1,8);
-        //request.setAttribute("goodsList",list);
+        
         if(pageNumber<=0)
             pageNumber=1;
-        Page p=gService.selectPageByTypeID(id,pageNumber);
+        
+        // 使用带筛选和排序的方法获取分页数据
+        Page p=gService.selectPageByTypeID(id, pageNumber, minPrice, maxPrice, press, sort);
 
         if(p.getTotalPage()==0)
         {
             p.setTotalPage(1);
             p.setPageNumber(1);
-        }
-        else {
+        } else {
             if(pageNumber>=p.getTotalPage()+1)
             {
-                p=gService.selectPageByTypeID(id,p.getTotalPage());
+                p=gService.selectPageByTypeID(id, p.getTotalPage(), minPrice, maxPrice, press, sort);
             }
         }
 
         request.setAttribute("p",p);
         request.setAttribute("id",String.valueOf(id));
+        
+        // 将筛选参数传递回页面
+        request.setAttribute("minPrice", minPriceStr);
+        request.setAttribute("maxPrice", maxPriceStr);
+        request.setAttribute("press", press);
+        request.setAttribute("sort", sort);
+        
         request.getRequestDispatcher("/goods_list.jsp").forward(request,response);
     }
 }

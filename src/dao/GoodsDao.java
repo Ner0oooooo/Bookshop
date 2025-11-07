@@ -31,35 +31,83 @@ public class GoodsDao {
         String sql="select g.id,g.name,g.cover,g.price  from recommend r,goods g where r.goods_id=g.id";
         return r.query(sql, new MapListHandler());
     }
-    //根据商品类型id查找
-    public List<Goods> selectGoodsByTypeID(int typeID,int pageNumber,int pageSize) throws SQLException {
-        if(typeID==0)
-        {
-            String sql="select * from goods limit ? , ?";
-            QueryRunner r=new QueryRunner(DataSourceUtils.getDataSource());
-            return  r.query(sql,new BeanListHandler<Goods>(Goods.class),(pageNumber-1)*pageSize,pageSize);
+    //根据商品类型id查找(带筛选和排序)
+    public List<Goods> selectGoodsByTypeID(int typeID, int pageNumber, int pageSize, double minPrice, double maxPrice, String press, String sort) throws SQLException {
+        StringBuilder sql = new StringBuilder("select * from goods where 1=1");
+        List<Object> params = new ArrayList<>();
+        
+        // 添加类型筛选
+        if(typeID != 0) {
+            sql.append(" and type_id=?");
+            params.add(typeID);
         }
-        else
-        {
-            String sql="select * from goods where type_id=? limit ? , ?";
-            QueryRunner r=new QueryRunner(DataSourceUtils.getDataSource());
-            return  r.query(sql,new BeanListHandler<Goods>(Goods.class),typeID,(pageNumber-1)*pageSize,pageSize);
+        
+        // 添加价格区间筛选
+        sql.append(" and price >= ?");
+        params.add(minPrice);
+        
+        sql.append(" and price <= ?");
+        params.add(maxPrice);
+        
+        // 添加出版社筛选
+        if(press != null && !press.isEmpty()) {
+            sql.append(" and press like ?");
+            params.add("%" + press + "%");
         }
-    }
-    //计算该类型商品数
-    public int getCountOfGoodsByTypeID(int typeID) throws SQLException {
-        String sql="";
+        
+        // 添加排序
+        if(sort != null && !sort.isEmpty()) {
+            if("price_asc".equals(sort)) {
+                sql.append(" order by price asc");
+            } else if("price_desc".equals(sort)) {
+                sql.append(" order by price desc");
+            }
+        }
+        
+        // 添加分页
+        sql.append(" limit ? , ?");
+        params.add((pageNumber-1)*pageSize);
+        params.add(pageSize);
+        
         QueryRunner r=new QueryRunner(DataSourceUtils.getDataSource());
-        if(typeID==0)
-        {
-            sql="select count(*) from goods";
-            return r.query(sql,new ScalarHandler<Long>()).intValue();
+        return r.query(sql.toString(), new BeanListHandler<Goods>(Goods.class), params.toArray());
+    }
+    
+    // 根据商品类型id查找(不带筛选和排序，兼容旧方法)
+    public List<Goods> selectGoodsByTypeID(int typeID, int pageNumber, int pageSize) throws SQLException {
+        return selectGoodsByTypeID(typeID, pageNumber, pageSize, 0, Double.MAX_VALUE, null, null);
+    }
+    //计算该类型商品数(带筛选)
+    public int getCountOfGoodsByTypeID(int typeID, double minPrice, double maxPrice, String press) throws SQLException {
+        StringBuilder sql = new StringBuilder("select count(*) from goods where 1=1");
+        List<Object> params = new ArrayList<>();
+        
+        // 添加类型筛选
+        if(typeID != 0) {
+            sql.append(" and type_id=?");
+            params.add(typeID);
         }
-        else
-        {
-            sql="select count(*) from goods where type_id=?";
-            return r.query(sql,new ScalarHandler<Long>(),typeID).intValue();
+        
+        // 添加价格区间筛选
+        sql.append(" and price >= ?");
+        params.add(minPrice);
+        
+        sql.append(" and price <= ?");
+        params.add(maxPrice);
+        
+        // 添加出版社筛选
+        if(press != null && !press.isEmpty()) {
+            sql.append(" and press like ?");
+            params.add("%" + press + "%");
         }
+        
+        QueryRunner r=new QueryRunner(DataSourceUtils.getDataSource());
+        return r.query(sql.toString(), new ScalarHandler<Long>(), params.toArray()).intValue();
+    }
+    
+    // 计算该类型商品数(不带筛选，兼容旧方法)
+    public int getCountOfGoodsByTypeID(int typeID) throws SQLException {
+        return getCountOfGoodsByTypeID(typeID, 0, Double.MAX_VALUE, null);
     }
     //查看推荐类型商品详情
     public List<Goods> selectGoodsbyRecommend(int type,int pageNumber,int pageSize) throws SQLException {

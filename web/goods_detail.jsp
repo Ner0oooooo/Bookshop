@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 
 
 <!DOCTYPE html>
@@ -88,46 +88,71 @@
 		</div>
 	</div>
 	
-	<!--related-products--><!-- 
-	<div class="related-products">
-		<div class="container">
-			<h3>猜你喜欢</h3>
-			<div class="product-model-sec single-product-grids">
-				<div class="product-grid single-product">
-					<a href="single.html">
-					<div class="more-product"><span> </span></div>						
-					<div class="product-img b-link-stripe b-animate-go  thickbox">
-						<img src="images/m1.png" class="img-responsive" alt="">
-						<div class="b-wrapper">
-						<h4 class="b-animate b-from-left  b-delay03">							
-						<button>View</button>
-						</h4>
-						</div>
-					</div>
-					</a>					
-					<div class="product-info simpleCart_shelfItem">
-						<div class="product-info-cust prt_name">
-							<h4>Product #1</h4>								
-							<span class="item_price">$2000</span>
-							<div class="ofr">
-							  <p class="pric1"><del>$2300</del></p>
-							  <p class="disc">[15% Off]</p>
+	<!--用户评价-->	
+	<div class="container">
+		<div class="row">
+			<div class="col-md-12">
+				<h3>用户评价 (${commentCount})</h3>
+				
+				<!-- 评价列表 -->
+				<div class="comments-list">
+					<c:forEach items="${comments}" var="comment">
+						<div class="comment-item">
+							<div class="comment-header">
+								<span class="comment-username">${comment.user.username}</span>
+								<span class="comment-rating">
+									<c:forEach begin="1" end="${comment.rating}">
+										<span class="glyphicon glyphicon-star"></span>
+									</c:forEach>
+									<c:forEach begin="${comment.rating + 1}" end="5">
+										<span class="glyphicon glyphicon-star-empty"></span>
+									</c:forEach>
+								</span>
+								<span class="comment-time">${comment.createTime}</span>
 							</div>
-							<div class="clearfix"> </div>
-						</div>												
-					</div>
+							<div class="comment-content">
+								${comment.content}
+							</div>
+						</div>
+						<hr>
+					</c:forEach>
+					
+					<!-- 评价表单 -->
+					<c:if test="${not empty sessionScope.user}">
+						<h4>发表评价</h4>
+						<form action="${pageContext.request.contextPath}/comment/submit" method="post">
+							<input type="hidden" name="goodsId" value="${g.id}">
+							
+							<div class="form-group">
+								<label>评分：</label>
+								<div class="rating">
+									<input type="radio" name="rating" value="5" checked> 5星
+									<input type="radio" name="rating" value="4"> 4星
+									<input type="radio" name="rating" value="3"> 3星
+									<input type="radio" name="rating" value="2"> 2星
+									<input type="radio" name="rating" value="1"> 1星
+								</div>
+							</div>
+							
+							<div class="form-group">
+								<label>评价内容：</label>
+								<textarea name="content" rows="5" class="form-control" required></textarea>
+							</div>
+							
+							<button type="submit" class="btn btn-primary">提交评价</button>
+						</form>
+					</c:if>
+					
+					<c:if test="${empty sessionScope.user}">
+						<p>请<a href="${pageContext.request.contextPath}/user_login.jsp">登录</a>后发表评价</p>
+					</c:if>
 				</div>
-				<div class="clearfix"> </div>
 			</div>
 		</div>
 	</div>
- -->	<!--related-products-->	
+	<br>
+	<!--//用户评价-->	
 	
-	
-
-
-
-
 	<!--footer-->
     <jsp:include page="/footer.jsp"/>
 	<!--//footer-->

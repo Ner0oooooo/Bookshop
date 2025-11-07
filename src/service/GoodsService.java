@@ -67,28 +67,40 @@ public class GoodsService {
         return list;
     }
     public List<Goods> selectGoodsByTypeID(int typeID, int pageNumber, int pageSize) {
+        // 调用新方法，使用默认的筛选和排序参数
+        return selectGoodsByTypeID(typeID, pageNumber, pageSize, 0, Double.MAX_VALUE, null, null);
+    }
+    
+    // 带筛选和排序参数的新方法
+    public List<Goods> selectGoodsByTypeID(int typeID, int pageNumber, int pageSize, double minPrice, double maxPrice, String press, String sort) {
         List<Goods> list=null;
         try {
-            list=gDao.selectGoodsByTypeID(typeID,pageNumber,pageSize);
+            list=gDao.selectGoodsByTypeID(typeID, pageNumber, pageSize, minPrice, maxPrice, press, sort);
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return list;
     }
-    public Page selectPageByTypeID(int typeID,int pageNumber) {
+    public Page selectPageByTypeID(int typeID, int pageNumber) {
+        // 调用新方法，使用默认的筛选和排序参数
+        return selectPageByTypeID(typeID, pageNumber, 0, Double.MAX_VALUE, null, null);
+    }
+    
+    // 带筛选和排序参数的新方法
+    public Page selectPageByTypeID(int typeID, int pageNumber, double minPrice, double maxPrice, String press, String sort) {
         Page p=new Page();
         p.setPageNumber(pageNumber);
         int totalCount=0;
         try {
-            totalCount=gDao.getCountOfGoodsByTypeID(typeID);    //获取该类商品总数
+            totalCount=gDao.getCountOfGoodsByTypeID(typeID, minPrice, maxPrice, press);    //获取该类商品总数
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        p.SetPageSizeAndTotalCount(8,totalCount);      //设置页大小及该类商品总数
+        p.SetPageSizeAndTotalCount(8, totalCount);      //设置页大小及该类商品总数
 
         List list=null;
         try {
-            list=gDao.selectGoodsByTypeID(typeID,pageNumber,8);    //根据商品类型id查找得商品List
+            list=gDao.selectGoodsByTypeID(typeID, pageNumber, 8, minPrice, maxPrice, press, sort);    //根据商品类型id查找得商品List
         } catch (SQLException e) {
             e.printStackTrace();
         }
