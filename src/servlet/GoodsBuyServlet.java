@@ -15,6 +15,10 @@ import java.io.IOException;
 public class GoodsBuyServlet extends HttpServlet {
     private GoodsService gService = new GoodsService();
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        // 在 GoodsBuyServlet.java 的 doPost 方法开头添加
+        System.out.println("=== GoodsBuyServlet 被调用 ===");
+
+
         Order o = null;
         if(request.getSession().getAttribute("order") != null) {
             o = (Order) request.getSession().getAttribute("order");
