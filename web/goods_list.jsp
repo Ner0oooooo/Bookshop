@@ -30,6 +30,39 @@
     <div class="container">
         <h2><c:choose><c:when test="${empty t}">全部系列</c:when><c:otherwise>${t.name}</c:otherwise> </c:choose></h2>
 
+        <!-- 筛选和排序区域 -->
+        <div class="col-md-12 filter-sort-sec">
+            <form method="get" action="${pageContext.request.contextPath }/goods_list">
+                <input type="hidden" name="typeid" value="${id}">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label>价格区间：</label>
+                        <input type="number" name="minPrice" placeholder="最低价" value="${minPrice}" step="0.01">
+                        <span> - </span>
+                        <input type="number" name="maxPrice" placeholder="最高价" value="${maxPrice}" step="0.01">
+                    </div>
+                    <div class="col-md-3">
+                        <label>出版社：</label>
+                        <input type="text" name="press" placeholder="出版社" value="${press}">
+                    </div>
+                    <div class="col-md-3">
+                        <label>排序：</label>
+                        <select name="sort">
+                            <option value="" ${empty sort ? 'selected' : ''}>默认排序</option>
+                            <option value="price_asc" ${sort == 'price_asc' ? 'selected' : ''}>价格从低到高</option>
+                            <option value="price_desc" ${sort == 'price_desc' ? 'selected' : ''}>价格从高到低</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <br>
+                        <input type="submit" value="筛选" class="btn btn-primary">
+                        <a href="${pageContext.request.contextPath }/goods_list?typeid=${id}" class="btn btn-default">重置</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <br>
+        <!-- 商品列表区域 -->
         <div class="col-md-12 product-model-sec">
 
             <c:forEach items="${p.list}" var="g">
@@ -61,7 +94,7 @@
         <%--页数选择--%>
         <jsp:include page="page.jsp">
             <jsp:param name="url" value="${pageContext.request.contextPath }/goods_list"></jsp:param>
-            <jsp:param name="param" value="&typeid=${id}"></jsp:param>
+            <jsp:param name="param" value="&typeid=${id}&minPrice=${param.minPrice}&maxPrice=${param.maxPrice}&press=${param.press}&sort=${param.sort}"></jsp:param>
         </jsp:include>
         </div>
     </div>
