@@ -14,6 +14,22 @@ public class OrderService {
         try {
             con = DataSourceUtils.getConnection();
             con.setAutoCommit(false);
+            
+            GoodsDao gDao = new GoodsDao();
+            
+            // 检查库存并扣减
+            for(OrderItem item : order.getItemMap().values()) {
+                Goods goods = gDao.getGoodsById(item.getGoods().getId());
+                if(goods == null) {
+                    throw new RuntimeException("商品不存在：" + item.getGoods().getName());
+                }
+                if(goods.getStock() < item.getAmount()) {
+                    throw new RuntimeException("商品库存不足：" + item.getGoods().getName() + "，当前库存：" + goods.getStock() + "，需要：" + item.getAmount());
+                }
+                // 扣减库存
+                goods.setStock(goods.getStock() - item.getAmount());
+                gDao.update(goods);
+            }
 
             oDao.insertOrder(con, order);
             int id = oDao.getLastInsertId(con);
@@ -33,6 +49,7 @@ public class OrderService {
                     // TODO Auto-generated catch block
                     e1.printStackTrace();
                 }
+            throw new RuntimeException("订单创建失败：" + e.getMessage());
         }
     }
     public List<Order> selectAll(int userid){

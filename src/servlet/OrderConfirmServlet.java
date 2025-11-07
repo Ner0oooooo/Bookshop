@@ -19,6 +19,14 @@ public class OrderConfirmServlet extends HttpServlet {
     private OrderService oService = new OrderService();
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Order o = (Order) request.getSession().getAttribute("order");
+        
+        // 检查购物车是否为空
+        if (o == null || o.getItemMap().isEmpty()) {
+            request.setAttribute("msg", "购物车为空，无法下单！");
+            request.getRequestDispatcher("goods_cart.jsp").forward(request, response);
+            return;
+        }
+        
         try {
             BeanUtils.copyProperties(o, request.getParameterMap());
         } catch (IllegalAccessException | InvocationTargetException e) {
@@ -28,11 +36,17 @@ public class OrderConfirmServlet extends HttpServlet {
         o.setDatetime(LocalDateTime.now());
         o.setStatus(2);
         o.setUser((User) request.getSession().getAttribute("user"));
-        oService.addOrder(o);
-        request.getSession().removeAttribute("order");    //删除属性
-
-        request.setAttribute("msg", "订单支付成功！");
-        request.getRequestDispatcher("order_success.jsp").forward(request, response);
+        
+        // 尝试添加订单，如果库存不足会抛出异常
+        try {
+            oService.addOrder(o);
+            request.getSession().removeAttribute("order");    //删除属性
+            request.setAttribute("msg", "订单支付成功！");
+            request.getRequestDispatcher("order_success.jsp").forward(request, response);
+        } catch (RuntimeException e) {
+            request.setAttribute("msg", e.getMessage());
+            request.getRequestDispatcher("goods_cart.jsp").forward(request, response);
+        }
     }
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
